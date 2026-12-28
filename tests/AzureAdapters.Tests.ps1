@@ -12,10 +12,9 @@ Describe 'Azure adapter safety contracts' {
         $secure = ConvertTo-SecureString 'synthetic-test-value' -AsPlainText -Force
         { Save-SpnSecretToKeyVault -VaultName 'sample-vault' -SecretName 'bad/name' -SecretValue $secure -WhatIf } | Should -Throw
     }
-    It 'keeps credential values out of the Graph inventory output' {
+    It 'does not expose credential material in Graph inventory source' {
         $source = Get-Content (Join-Path $root 'modules/AzureGraphAdapter.psm1') -Raw
-        $source | Should -Match 'CredentialValue = \$null'
-        $source | Should -Not -Match 'SecretText'
+        $source | Should -Not -Match 'CredentialValue|SecretText|ClientSecret'
     }
     It 'keeps the main entry point mock-only' {
         $entry = Get-Content (Join-Path $root 'scripts/Invoke-SpnRotation.ps1') -Raw
