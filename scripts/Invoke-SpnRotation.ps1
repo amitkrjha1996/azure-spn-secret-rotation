@@ -42,6 +42,11 @@ $event = [ordered]@{
     report='expiry-report.csv'
 }
 $event | ConvertTo-Json -Compress | Add-Content -LiteralPath $jsonPath
+Import-Module (Join-Path $PSScriptRoot '../modules/MockNotifications.psm1') -Force
+$notification = New-MockNotificationBundle -Report $report -OutputPath $OutputPath -GeneratedAtUtc $now
+Write-Host "Email preview created: $($notification.EmailPreviewPath)"
+Write-Host "Teams card preview created: $($notification.TeamsPreviewPath)"
+Write-Host "Notification delivery status: $($notification.DeliveryMode) (nothing sent)"
 Write-Host "Mock report created: $csvPath"
 Write-Host "Audit log updated: $jsonPath"
 Write-Host "Processed $(@($report).Count) synthetic credentials. No Azure calls were made."
