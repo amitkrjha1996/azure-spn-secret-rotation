@@ -57,10 +57,10 @@ jobs:
       - name: Send live expiry notifications
         shell: pwsh
         env:
-          SPN_GRAPH_TENANT_ID: \${{ secrets.SPN_GRAPH_TENANT_ID }}
-          SPN_GRAPH_CLIENT_ID: \${{ secrets.SPN_GRAPH_CLIENT_ID }}
-          SPN_GRAPH_CLIENT_SECRET: \${{ secrets.SPN_GRAPH_CLIENT_SECRET }}
-          SPN_NOTIFICATION_FROM: \${{ secrets.SPN_NOTIFICATION_FROM }}
-          SPN_NOTIFICATION_TO: \${{ secrets.SPN_NOTIFICATION_TO }}
-          SPN_TEAMS_WEBHOOK_URL: \${{ secrets.SPN_TEAMS_WEBHOOK_URL }}
+          SPN_GRAPH_TENANT_ID: ${{ secrets.SPN_GRAPH_TENANT_ID }}
+          SPN_GRAPH_CLIENT_ID: ${{ secrets.SPN_GRAPH_CLIENT_ID }}
+          SPN_GRAPH_CLIENT_SECRET: ${{ secrets.SPN_GRAPH_CLIENT_SECRET }}
+          SPN_NOTIFICATION_FROM: ${{ secrets.SPN_NOTIFICATION_FROM }}
+          SPN_NOTIFICATION_TO: ${{ secrets.SPN_NOTIFICATION_TO }}
+          SPN_TEAMS_WEBHOOK_URL: ${{ secrets.SPN_TEAMS_WEBHOOK_URL }}
         run: ./scripts/Send-SpnLiveNotifications.ps1 -WarningDays 30
