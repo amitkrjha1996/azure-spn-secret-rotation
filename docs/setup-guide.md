@@ -25,6 +25,6 @@ From the repository root:
 ## Troubleshooting
 - If Pester is missing, install it for the current user in PowerShell 7.
 - If the output directory is missing, the script creates it automatically.
-- Live mode is intentionally rejected in this starter release.
-- Email and Teams outputs are local previews only. The delivery status must say `preview_only_not_sent`; no message is transmitted.
+- Live notification delivery is a separate manually triggered workflow. Follow [live-notifications.md](live-notifications.md) and configure the protected `notifications-live` environment before enabling it.
+- Email and Teams outputs from mock mode are local previews only. Live delivery uses the separate `Send-SpnLiveNotifications.ps1` entry point and reads actual application credential metadata from Microsoft Graph.
 - Follow your organization's endpoint policy for script execution; do not weaken system-wide policy.
