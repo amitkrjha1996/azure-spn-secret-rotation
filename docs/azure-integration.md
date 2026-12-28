@@ -6,6 +6,7 @@ This release adds deliberately limited Azure adapter building blocks. The main s
 
 - modules/AzureGraphAdapter.psm1: read-only inventory of password-credential metadata for explicitly supplied application IDs. It never returns credential values.
 - modules/AzureKeyVaultAdapter.psm1: stores a caller-supplied SecureString as a new Key Vault secret version. It returns metadata only and uses PowerShell ShouldProcess confirmation.
+- modules/MockRotationLifecycle.psm1: deterministic, Azure-free simulation of replacement creation, storage, validation, overlap, approval, and rollback.
 
 ## Prerequisites
 
@@ -39,8 +40,19 @@ After authenticating to the dedicated test vault:
 
 Never type a production credential into an interactive demo or CI run. The sample command uses a synthetic value only.
 
+## Run the mock rotation lifecycle
+
+    Import-Module ./modules/MockRotationLifecycle.psm1
+    $start = [datetimeoffset]::UtcNow
+    $state = New-MockRotationState -OldCredentialId 'sample-old-key' -OverlapHours 24
+    Invoke-MockRotationLifecycle -State $state -NowUtc $start
+    Invoke-MockRotationLifecycle -State $state -NowUtc $start.AddHours(24)
+    Invoke-MockRotationLifecycle -State $state -NowUtc $start.AddHours(25) -ApproveRetirement
+
+Use -FailStorage or -FailValidation to test failure handling. Both failure paths leave the old credential active. This is a synthetic state-machine demonstration only, not an Azure rotation.
+
 ## Why full rotation is not enabled yet
 
 A safe end-to-end rotation requires a tested identity and permission model, creation of a replacement credential, immediate secure storage, actual token-acquisition validation against the target application, an enforced overlap period, and explicit approval before retiring the old credential. A failed step must leave the old credential untouched. Those destructive and tenant-specific steps are intentionally not implemented or run by this starter project.
 
-The adapter functions are not a production-ready rotation service. Validate permissions, logging, throttling, rollback, and operational approvals in a dedicated non-production tenant before extending them.
+The adapter functions and simulator are not a production-ready rotation service. Validate permissions, logging, throttling, rollback, and operational approvals in a dedicated non-production tenant before extending them.
