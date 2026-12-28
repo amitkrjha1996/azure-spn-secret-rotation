@@ -1,0 +1,32 @@
+name: PowerShell CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PowerShell
+        uses: microsoft/setup-powershell@v2
+      - name: Install Pester
+        shell: pwsh
+        run: Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force
+      - name: Run Pester
+        shell: pwsh
+        run: Invoke-Pester ./tests -Output Detailed
+      - name: Run mock example
+        shell: pwsh
+        run: ./scripts/Invoke-SpnRotation.ps1 -Mode Mock -OutputPath ./out
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mock-expiry-report
+          path: out/
+          if-no-files-found: ignore
