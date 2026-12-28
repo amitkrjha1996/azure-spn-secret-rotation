@@ -1,0 +1,11 @@
+out/
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+*.cer
+*.p12
+*.token
+token-cache/
