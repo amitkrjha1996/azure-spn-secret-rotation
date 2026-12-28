@@ -16,6 +16,10 @@ A PowerShell 7 project for service principal credential inventory, expiry report
 - Live expiry notifications from Microsoft Graph to email and/or Teams, gated by manual workflow confirmation and a protected GitHub Environment.
 - Mock mode remains the default; live notifications are a separate notification-only entry point.
 
+## Architecture
+
+See the [architecture diagram and component boundaries](docs/architecture.md) for the mock lifecycle, read-only Microsoft Graph inventory, Key Vault storage primitive, notification path, and CI tests.
+
 ## Quick start
 Requires PowerShell 7.4+.
 
