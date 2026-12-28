@@ -13,7 +13,8 @@ A PowerShell 7 project for service principal credential inventory, expiry report
 - Azure Key Vault secret-version storage adapter accepting SecureString.
 - Mock rotation lifecycle covering replacement, storage, validation, overlap, approval, and rollback.
 - Mock email and Microsoft Teams Adaptive Card previews with a delivery-status record.
-- Mock mode remains the only mode exposed by the main script.
+- Live expiry notifications from Microsoft Graph to email and/or Teams, gated by manual workflow confirmation and a protected GitHub Environment.
+- Mock mode remains the default; live notifications are a separate notification-only entry point.
 
 ## Quick start
 Requires PowerShell 7.4+.
@@ -46,6 +47,10 @@ The mock entry point generates three local files in `./out`:
 
 Run the normal mock command to generate them alongside the expiry report. These are previews only. No email, Teams message, webhook, or external request is sent, and no recipient or webhook URL is needed.
 
+## Live notifications
+
+Live notification setup, required Microsoft Graph permissions, Teams Workflows configuration, GitHub Environment secrets, and approval steps are documented in [docs/live-notifications.md](docs/live-notifications.md). The live workflow reads tenant application credential metadata and sends expiry summaries only. It does not rotate or delete credentials. Do not enable the live workflow until the `notifications-live` environment has required reviewers and all secrets are configured.
+
 ## Safety model
 A future live rotation adapter must create a replacement, store it securely, validate it by acquiring a token, allow an approved overlap period, and only then retire the old credential. Failed validation must preserve the previous credential. Cleanup must never be inferred from age alone.
 
@@ -53,7 +58,7 @@ The current entry point is mock-only. Azure adapters are separate, limited build
 
 ## Structure
 - scripts: mock-only entry point
-- modules: mock lifecycle, Azure Graph, and Key Vault adapters
+- modules: mock lifecycle, live notification, Azure Graph, and Key Vault adapters
 - config: safe sample policy
 - tests: Pester coverage
 - docs: architecture, setup, security, and Azure integration
@@ -67,7 +72,7 @@ The current entry point is mock-only. Azure adapters are separate, limited build
 - [x] Mock replacement, validation, overlap, approval, and rollback lifecycle
 - [ ] Token-validation and end-to-end non-production rotation
 - [x] Mock email and Teams notification previews
-- [ ] Configurable live email and Teams delivery (with secret-safe credentials and approval)
+- [x] Configurable live email and Teams expiry notifications with explicit confirmation and protected-environment gate
 - [ ] Non-production integration tests
 
 Read docs/security.md and docs/azure-integration.md before considering live integration. Never publish tenant IDs, application IDs from an employer, credentials, Key Vault names, exports, or internal scripts. This project is not affiliated with Microsoft.
