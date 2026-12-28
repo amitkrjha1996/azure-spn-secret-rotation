@@ -67,6 +67,10 @@ The current entry point is mock-only. Azure adapters are separate, limited build
 - tests: Pester coverage
 - docs: architecture, setup, security, and Azure integration
 
+## CI verification
+
+The [latest verified PowerShell CI run](https://github.com/amitkrjha1996/azure-spn-secret-rotation/actions/runs/52256543769) completed successfully after the architecture documentation update. The workflow runs the Pester test suite. This validates the repository's automated tests, not a live Azure credential rotation.
+
 ## Roadmap
 - [x] Mock inventory and expiry reporting
 - [x] Configurable policy examples
