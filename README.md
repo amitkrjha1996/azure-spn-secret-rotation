@@ -12,6 +12,7 @@ A PowerShell 7 project for service principal credential inventory, expiry report
 - Read-only Microsoft Graph credential metadata adapter.
 - Azure Key Vault secret-version storage adapter accepting SecureString.
 - Mock rotation lifecycle covering replacement, storage, validation, overlap, approval, and rollback.
+- Mock email and Microsoft Teams Adaptive Card previews with a delivery-status record.
 - Mock mode remains the only mode exposed by the main script.
 
 ## Quick start
@@ -35,6 +36,16 @@ Run tests with Pester:
 
 This simulator uses synthetic identifiers only. It does not create Azure credentials or call Graph/Key Vault. Failure switches can simulate storage or validation failures; the old credential remains active in both cases.
 
+## Preview email and Teams notifications
+
+The mock entry point generates three local files in `./out`:
+
+- `notification-email-preview.txt`: readable email subject/body preview.
+- `teams-card-preview.json`: Microsoft Teams Adaptive Card payload preview.
+- `notification-delivery.json`: explicitly records `preview_only_not_sent` for both channels.
+
+Run the normal mock command to generate them alongside the expiry report. These are previews only. No email, Teams message, webhook, or external request is sent, and no recipient or webhook URL is needed.
+
 ## Safety model
 A future live rotation adapter must create a replacement, store it securely, validate it by acquiring a token, allow an approved overlap period, and only then retire the old credential. Failed validation must preserve the previous credential. Cleanup must never be inferred from age alone.
 
@@ -55,7 +66,8 @@ The current entry point is mock-only. Azure adapters are separate, limited build
 - [x] SecureString-based Key Vault storage primitive
 - [x] Mock replacement, validation, overlap, approval, and rollback lifecycle
 - [ ] Token-validation and end-to-end non-production rotation
-- [ ] Email and Teams notifications
+- [x] Mock email and Teams notification previews
+- [ ] Configurable live email and Teams delivery (with secret-safe credentials and approval)
 - [ ] Non-production integration tests
 
 Read docs/security.md and docs/azure-integration.md before considering live integration. Never publish tenant IDs, application IDs from an employer, credentials, Key Vault names, exports, or internal scripts. This project is not affiliated with Microsoft.
