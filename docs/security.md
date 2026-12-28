@@ -17,7 +17,7 @@ The optional Graph adapter reads credential metadata only and never returns pass
 - Add idempotency, retry limits, throttling handling, and rollback procedures.
 - Review audit access and rotate the automation identity independently.
 
-The current repository does not implement end-to-end credential creation, token validation, old-credential deletion, or automatic live rotation. Do not treat the adapter primitives as a production-ready rotation service.
+The repository does not implement end-to-end credential creation, token validation, old-credential deletion, or automatic live rotation. The live notification module reads tenant application credential metadata and sends expiry summaries only. It requires Microsoft Graph Application.Read.All and, for email, Mail.Send application permissions. Restrict the app's mailbox access with Exchange application RBAC or an approved equivalent. Keep its client secret and Teams workflow URL in the protected GitHub Environment only. Require environment reviewers and explicit workflow confirmation before live delivery. Do not treat the notification module or adapter primitives as a production-ready rotation service.
 
 Never commit .env files, token caches, certificates, PFX files, private keys, tenant exports, or real application inventories. Deleting an exposed value in a later commit does not remove it from Git history.
 
