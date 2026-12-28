@@ -1,0 +1,17 @@
+{
+  "mode": "Mock",
+  "expiryPolicies": [
+    { "name": "standard-example", "maxAgeDays": 180, "warningDays": [30, 14, 7] },
+    { "name": "extended-example", "maxAgeDays": 365, "warningDays": [60, 30, 14] }
+  ],
+  "rotation": {
+    "enabled": false,
+    "verificationRequired": true,
+    "overlapHours": 24,
+    "deleteOldCredential": false
+  },
+  "reporting": {
+    "outputDirectory": "./out",
+    "includeCredentialValues": false
+  }
+}
