@@ -11,6 +11,7 @@ A PowerShell 7 project for service principal credential inventory, expiry report
 - Pester tests and GitHub Actions CI.
 - Read-only Microsoft Graph credential metadata adapter.
 - Azure Key Vault secret-version storage adapter accepting SecureString.
+- Mock rotation lifecycle covering replacement, storage, validation, overlap, approval, and rollback.
 - Mock mode remains the only mode exposed by the main script.
 
 ## Quick start
@@ -18,10 +19,21 @@ Requires PowerShell 7.4+.
 
     pwsh -NoProfile -File ./scripts/Invoke-SpnRotation.ps1 -Mode Mock -OutputPath ./out
 
-Run tests with Pester 5:
+Run tests with Pester:
 
     Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force
     Invoke-Pester ./tests -Output Detailed
+
+## Run the lifecycle simulator
+
+    Import-Module ./modules/MockRotationLifecycle.psm1
+    $start = [datetimeoffset]::UtcNow
+    $state = New-MockRotationState -OldCredentialId 'sample-old-key' -OverlapHours 24
+    Invoke-MockRotationLifecycle -State $state -NowUtc $start
+    Invoke-MockRotationLifecycle -State $state -NowUtc $start.AddHours(24)
+    Invoke-MockRotationLifecycle -State $state -NowUtc $start.AddHours(25) -ApproveRetirement
+
+This simulator uses synthetic identifiers only. It does not create Azure credentials or call Graph/Key Vault. Failure switches can simulate storage or validation failures; the old credential remains active in both cases.
 
 ## Safety model
 A future live rotation adapter must create a replacement, store it securely, validate it by acquiring a token, allow an approved overlap period, and only then retire the old credential. Failed validation must preserve the previous credential. Cleanup must never be inferred from age alone.
@@ -30,7 +42,7 @@ The current entry point is mock-only. Azure adapters are separate, limited build
 
 ## Structure
 - scripts: mock-only entry point
-- modules: isolated Azure Graph and Key Vault adapters
+- modules: mock lifecycle, Azure Graph, and Key Vault adapters
 - config: safe sample policy
 - tests: Pester coverage
 - docs: architecture, setup, security, and Azure integration
@@ -41,6 +53,7 @@ The current entry point is mock-only. Azure adapters are separate, limited build
 - [x] Pester tests and CI
 - [x] Read-only Microsoft Graph inventory adapter
 - [x] SecureString-based Key Vault storage primitive
+- [x] Mock replacement, validation, overlap, approval, and rollback lifecycle
 - [ ] Token-validation and end-to-end non-production rotation
 - [ ] Email and Teams notifications
 - [ ] Non-production integration tests
