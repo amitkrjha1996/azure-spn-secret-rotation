@@ -47,7 +47,7 @@ jobs:
           if-no-files-found: ignore
 
   live-notifications:
-    if: github.event_name == 'workflow_dispatch' && inputs.notification_mode == 'Live' && inputs.confirm_live_delivery == 'SEND_LIVE_NOTIFICATIONS'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.notification_mode == 'Live' && inputs.confirm_live_delivery == 'SEND_LIVE_NOTIFICATIONS'
     needs: test
     runs-on: ubuntu-latest
     environment: notifications-live
