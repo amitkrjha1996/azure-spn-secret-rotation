@@ -5,6 +5,20 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      notification_mode:
+        description: "Choose preview-only CI or live tenant notifications"
+        required: true
+        type: choice
+        options:
+          - Preview
+          - Live
+        default: Preview
+      confirm_live_delivery:
+        description: "For live delivery, type exactly SEND_LIVE_NOTIFICATIONS"
+        required: false
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -14,8 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify PowerShell
         shell: pwsh
-        run: |
-          $PSVersionTable.PSVersion.ToString()
+        run: $PSVersionTable.PSVersion.ToString()
       - name: Install Pester
         shell: pwsh
         run: Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force
@@ -32,3 +45,22 @@ jobs:
           name: mock-expiry-report
           path: out/
           if-no-files-found: ignore
+
+  live-notifications:
+    if: github.event_name == 'workflow_dispatch' && inputs.notification_mode == 'Live' && inputs.confirm_live_delivery == 'SEND_LIVE_NOTIFICATIONS'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: notifications-live
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send live expiry notifications
+        shell: pwsh
+        env:
+          SPN_GRAPH_TENANT_ID: \${{ secrets.SPN_GRAPH_TENANT_ID }}
+          SPN_GRAPH_CLIENT_ID: \${{ secrets.SPN_GRAPH_CLIENT_ID }}
+          SPN_GRAPH_CLIENT_SECRET: \${{ secrets.SPN_GRAPH_CLIENT_SECRET }}
+          SPN_NOTIFICATION_FROM: \${{ secrets.SPN_NOTIFICATION_FROM }}
+          SPN_NOTIFICATION_TO: \${{ secrets.SPN_NOTIFICATION_TO }}
+          SPN_TEAMS_WEBHOOK_URL: \${{ secrets.SPN_TEAMS_WEBHOOK_URL }}
+        run: ./scripts/Send-SpnLiveNotifications.ps1 -WarningDays 30
