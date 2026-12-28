@@ -38,7 +38,13 @@ function Get-SpnCredentialExpiryReport {
                     $rows.Add([pscustomobject]@{ ApplicationName=[string]$app.displayName; ApplicationId=[string]$app.appId; CredentialId=[string]$credential.keyId; CredentialName=[string]$credential.displayName; ExpiresAtUtc=$expiry.ToString('o'); DaysRemaining=$days; Status=$status })
                 }
             }
-            $uri = [string]$page.'@odata.nextLink'
+            $nextLink = $null
+            if ($page -is [System.Collections.IDictionary]) {
+                $nextLink = $page['@odata.nextLink']
+            } elseif ($null -ne $page.PSObject.Properties['@odata.nextLink']) {
+                $nextLink = $page.'@odata.nextLink'
+            }
+            $uri = [string]$nextLink
         }
     } catch { throw 'Microsoft Graph inventory retrieval failed. Check Application.Read.All consent and tenant access. Response details were suppressed.' }
     return @($rows)
