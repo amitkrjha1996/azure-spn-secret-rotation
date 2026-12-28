@@ -8,8 +8,20 @@ Data flow:
                                               |
                                               +-> JSONL audit event
 
-Future adapters are intentionally separated: Microsoft Graph for metadata inventory, Azure Key Vault for approved secret storage, and email/Teams for notifications.
+## Rotation lifecycle simulator
 
-A future live rotation lifecycle must create a replacement, persist it securely, validate it, wait through an approved overlap period, and retire the previous credential only after explicit approval. Any failed stage stops the process and preserves the existing credential.
+The isolated MockRotationLifecycle module models these states:
 
-The current release does not connect to Microsoft Graph or Azure Key Vault and cannot create, rotate, or delete credentials.
+    Ready -> Replacement created -> Stored -> Validated -> Overlap
+                                                           |
+                                                           v
+                                                Awaiting approval
+                                                           |
+                                                           v
+                                                       Completed
+
+Storage or validation failure transitions to Failed while the old credential remains Active. The old credential is retired only after the configured overlap period has elapsed and explicit approval is supplied. The simulator uses synthetic IDs and a caller-supplied clock for deterministic tests.
+
+Future adapters are intentionally separated: Microsoft Graph for metadata inventory and Azure Key Vault for approved secret storage. The Graph adapter is read-only; the Key Vault adapter is a storage primitive only.
+
+The current release does not perform live credential creation, token validation, rotation, or deletion. The lifecycle simulator does not call Azure and is not evidence of a live tenant integration.
